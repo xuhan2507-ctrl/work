@@ -1,1 +1,60 @@
-# work
+# work — 工作台
+
+> 这是给「下一个接手的 AI」看的资料库，不是给人看的作品集。
+> 目标：换一台电脑、换一个 AI，读完就能按同样流程接着干，不需要用户从头教。
+
+## 先读哪个
+
+按顺序，不要跳：
+
+1. **`START-HERE.md`** — 新机器 10 分钟上手（装什么、配什么、怎么验证能跑）
+2. **`core/rules.md`** — 铁律。不读这个，做出来的东西一定会被推翻
+3. **`core/ai-collaboration.md`** — 怎么和这个用户协作（他的验收标准、禁止事项）
+4. **`core/platform-swiftai.md`** — 平台接口怎么调（这是所有项目的地基）
+5. **`core/workflow-video-node.md`** — 视频节点怎么做（一段一节点的完整 SOP）
+6. **`projects/<你要做的项目>/STATE.md`** — 那个项目现在做到哪、下一步、别碰什么
+
+读完前 5 个才动手。**不要只读项目文件就开始改**——项目文件里的参数可能被 core 层的铁律覆盖。
+
+## 目录说明
+
+```
+core/                 跨项目通用的东西。改动这里会同时影响所有项目
+  platform-swiftai.md 平台接口：取 token、读画布、写画布、查资产
+  workflow-video-node.md  视频节点制作 SOP（提示词结构 + 绑定结构 + 时长算法）
+  rules.md            铁律清单（每条都对应一次真实事故）
+  ai-collaboration.md 协作规范：什么该做、什么绝对不能做
+  glossary.md         自造术语表（成本、圣光态、副本节点…）
+  scripts/            可跑的脚本。能跑 = 不用教
+
+projects/             每个项目一份。只放这个项目独有的东西
+  vampire/            《吸血鬼》Swift AI 画布
+  changsheng/         《长生》（拾道长生 / 拾荒问长生）
+  drama-script/       红果短剧剧本线
+  skill-pipeline/     短剧 Skill 流水线（GitHub 上的 skill 项目）
+
+lessons/              踩过的坑。比文档更值钱，因为写清了「为什么不能」
+  network-github.md   github.com 为什么连不上、TUN 和系统代理的区别
+  generate-quality.md 分身/站位/静帧——为什么堆提示词救不回来
+  deprecated.md       已作废的结论。别按这些做
+
+logs/archive/         历史工作日志原件（按工作区归档）。只当证据查，不要当规范读
+learning/             编程排错课进度
+```
+
+## 三条使用原则
+
+**1. `core/` 只有一份，所有项目共用。**
+你在《吸血鬼》打磨出的防分身、时长算法、真人质感，不该只属于《吸血鬼》。发现某个项目里的规则其实通用，就搬到 `core/`。
+
+**2. 结论收敛，日志归档。**
+`logs/archive/` 里的东西是**证据**，不是规范。同一条结论如果在日志里出现过多个版本（比如视频模型从 2.0 改到 2.5），以 `core/` 和 `STATE.md` 里的**当前版本**为准，旧版本记在 `lessons/deprecated.md`。
+
+**3. 干完活必须更新 STATE.md。**
+新 AI 按过期信息动手，比没有文档更危险。改完画布、改完提示词、定下新规矩，第一件事是回去改 STATE。
+
+## 不许做的事
+
+- 不要把 token、Cookie、密码写进这个仓库的任何文件
+- 不要改 `logs/archive/` 里的历史日志（它们是证据，改了就没法追溯）
+- 不要用某个平台专有的功能（skill 机制、记忆文件、私有格式）。这里只放 Markdown 和 Python，换平台还能用

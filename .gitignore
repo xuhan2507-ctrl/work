@@ -1,0 +1,18 @@
+# 本地配置（可能含 token 文件路径、本机浏览器路径）
+config.json
+core/scripts/config.json
+
+# 工作现场，不是交付物
+_dump/
+__pycache__/
+*.pyc
+
+# 任何形式的凭据
+.gh_token*
+*.token
+*.pem
+.env
+
+# 系统垃圾
+Thumbs.db
+.DS_Store

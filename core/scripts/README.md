@@ -1,0 +1,96 @@
+# 脚本说明
+
+这些脚本的设计目标是：**换一台电脑、换一个 AI，照样能跑。**
+所以没有一处写死绝对路径，所有项目标识都从 `config.json` 读。
+
+## 先配一次
+
+```powershell
+copy config.example.json config.json
+```
+
+改 `config.json` 里的 `project_id` 和 `canvas_id`（换项目时改这里，或加一个 profile）。
+
+`config.json` 已被 `.gitignore` 排除在仓库外，不会被提交——因为里面可能填 token 文件路径。
+
+## 五个脚本
+
+| 脚本 | 干什么 | 会不会写数据 |
+|---|---|---|
+| `swift_client.py` | 公共库，不直接跑（跑起来会做一次连通性自检） | 否 |
+| `dump_canvas.py` | 导出整张画布 + 每个节点的提示词 txt | 否 |
+| `audit_canvas.py` | 结构体检：引用越界、时间码、干扰块、重名 | 否 |
+| `verify_urls.py` | 逐个 HEAD 检查绑定的图/音 URL 是否还能访问 | 否 |
+| `list_assets.py` | 列资产（角色/道具/场景/音频），自动翻页 | 否 |
+| `put_canvas.py` | 把本地画布 JSON 写回平台 | **是**（需 `--confirm`） |
+
+只有最后一个会改平台数据，而且默认是 dry-run。
+
+## 典型用法
+
+### 开工前先看一眼现状
+
+```powershell
+python core/scripts/dump_canvas.py
+python core/scripts/audit_canvas.py
+```
+
+第一条给你 revision 和节点清单，第二条告诉你哪几段有问题。
+
+### 换项目
+
+```powershell
+python core/scripts/dump_canvas.py --profile changsheng
+```
+
+`--profile` 对应 `config.json` 里 `profiles` 下的名字。
+
+### 查资产
+
+```powershell
+python core/scripts/list_assets.py --type character
+python core/scripts/list_assets.py --type prop --grep 戒
+python core/scripts/list_assets.py --type audio
+```
+
+### 改完画布
+
+```powershell
+python core/scripts/put_canvas.py --from _dump/canvas_776.json --dry-run
+python core/scripts/put_canvas.py --from _dump/canvas_776.json --confirm
+python core/scripts/dump_canvas.py          # 回读验证
+```
+
+**最后一步不能省。** PUT 返回 200 不代表写进去了。
+
+## 输出目录
+
+`<仓库根>/_dump/`：
+
+```
+_dump/
+  canvas_776.json          完整画布，可用于回滚
+  nodes/01_EP17_第P2段.txt  单节点提示词
+  nodes/02_...
+```
+
+`_dump/` 已被 `.gitignore` 排除——它是工作现场，不是交付物。
+
+## 换机器报错对照
+
+| 报错 | 原因 | 怎么做 |
+|---|---|---|
+| `找不到配置文件` | 没复制 `config.example.json` | 复制成 `config.json` |
+| `401 未授权` | token 过期 | 重新取，见 `START-HERE.md` 第 4 步 |
+| `ModuleNotFoundError: httpx` | 没装 | 会自动退回 urllib，可以忽略；想装就 `pip install httpx` |
+| `需要 playwright` | 想用「自动从浏览器取 token」但没装 | 装 playwright，或改用环境变量 |
+| `数据已被他人修改` | revision 过期 | 重新 `dump_canvas.py` 再写 |
+| `edge_user_data_dir 不存在` | 配置里的浏览器路径是本机的 | 改成新机器的路径，或改用环境变量 |
+
+## 写新脚本时的规矩
+
+1. **不要写死路径**。用 `swift_client.REPO_ROOT` 或 `config.json`
+2. **不要写死 project_id / canvas_id**。从 config 读
+3. **不要实现「自动点生成」**。生成按钮只归用户（rules R23）
+4. **改画布前先 dump 备份**
+5. **PUT 之后一定回读验证**
