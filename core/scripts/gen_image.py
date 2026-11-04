@@ -151,6 +151,7 @@ def main():
 
     ap = argparse.ArgumentParser(description="OpenAI 兼容接口生图")
     ap.add_argument("--prompt", help="提示词")
+    ap.add_argument("--prompt-file", help="从 txt/md 读提示词（长提示词用这个，避免命令行截断）")
     ap.add_argument("--model", default=DEFAULT_MODEL)
     ap.add_argument("--size", default="1024x1024")
     ap.add_argument("--quality", default="auto", help="low / medium / high / auto")
@@ -169,8 +170,12 @@ def main():
         list_models(base, token)
         return
 
+    if args.prompt_file:
+        with open(args.prompt_file, encoding="utf-8") as f:
+            args.prompt = f.read().strip()
+
     if not args.prompt:
-        raise SystemExit("需要 --prompt，或者加 --list-models 只看模型列表")
+        raise SystemExit("需要 --prompt 或 --prompt-file，或者加 --list-models 只看模型列表")
 
     payload = {
         "model": args.model,
