@@ -13,7 +13,7 @@ copy config.example.json config.json
 
 `config.json` 已被 `.gitignore` 排除在仓库外，不会被提交——因为里面可能填 token 文件路径。
 
-## 五个脚本
+## 画布脚本（跟 Swift AI 平台打交道）
 
 | 脚本 | 干什么 | 会不会写数据 |
 |---|---|---|
@@ -25,6 +25,46 @@ copy config.example.json config.json
 | `put_canvas.py` | 把本地画布 JSON 写回平台 | **是**（需 `--confirm`） |
 
 只有最后一个会改平台数据，而且默认是 dry-run。
+
+## 生图脚本（跟画布**无关**）
+
+这三个走 OpenAI 兼容接口（默认读 Codex 里配的 octoken 中转），不经过 Swift AI 平台，也不建素材主表。
+
+| 脚本 | 干什么 | 花不花钱 |
+|---|---|---|
+| `gen_image.py` | 命令行生图，落盘到本地 | 会（按张计费） |
+| `imagegen_mcp.py` | 同上，但包成 MCP 服务，供 Codex 直接调用 | 会 |
+| `test_imagegen_mcp.py` | 自检 MCP 是否正常（默认只查模型列表，不花钱） | 默认不花 |
+
+```powershell
+# 直接生图
+python core/scripts/gen_image.py --prompt "一只橘猫" --size 1024x1024 --quality low
+
+# 看有哪些模型
+python core/scripts/gen_image.py --list-models
+
+# 自检 MCP
+python core/scripts/test_imagegen_mcp.py
+```
+
+**成本提醒**：Swift AI 平台的 `gpt-image-2` 是免费的。生短剧母资产应该走平台（`gen_assets.py`），别在这里花钱。这里适合原型图、配图、草稿。
+
+### 把生图挂进 Codex（MCP）
+
+在 `~/.codex/config.toml` 里加：
+
+```toml
+[mcp_servers.imagegen]
+command = '<你的 python.exe 绝对路径>'
+args = ['<本文件所在目录>\imagegen_mcp.py']
+startup_timeout_sec = 120
+```
+
+改完**重启 Codex**，然后说「画一张…」就能直接出图。
+
+- MCP 只做转接，出图的还是中转站的 `gpt-image-2`，扣的是该账户余额
+- 图片落盘后返回**文件路径**，不会把图片内容塞进对话（图太大，文本模型也用不上）
+- 换供应商只改 `base_url` 和 key，Codex 侧不用动
 
 ## 典型用法
 
