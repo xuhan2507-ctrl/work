@@ -16,3 +16,20 @@ __pycache__/
 # 系统垃圾
 Thumbs.db
 .DS_Store
+
+# 技能副本只收文本（md/py/json/yaml/svg）。图片、视频、压缩包永不进仓库
+# 反面教材：桌面「长生skill」显示 128 MB，其中 130 MB 是一个 第七集.zip
+*.zip
+*.7z
+*.rar
+*.mp4
+*.mov
+*.avi
+*.mkv
+*.png
+*.jpg
+*.jpeg
+*.webp
+*.psd
+*.docx
+*.pdf
