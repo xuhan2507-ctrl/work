@@ -76,6 +76,34 @@ _dump/
 
 `_dump/` 已被 `.gitignore` 排除——它是工作现场，不是交付物。
 
+## Windows PowerShell 下中文乱码（2026-11-04 实测）
+
+脚本本身没问题，是 PowerShell 的输出编码在作怪。**同一个脚本，两种情况两种结果**：
+
+| 跑法 | 结果 |
+|---|---|
+| `python core/scripts/list_assets.py --type character` | ✅ 中文正常 |
+| `python core/scripts/list_assets.py --type character \| Select-Object -First 20` | ❌ 全变乱码 |
+
+原因：PowerShell 5.1 的控制台代码页默认是 936（GBK），Python 直接写控制台时按这个编码输出，正常；一旦接了管道，`Select-Object` 会按 UTF-8 重新解释字节，中文就成了 `澶у叕`。
+
+**三种正确做法**：
+
+```powershell
+# 1. 不要接管道，直接看全部输出
+python core/scripts/list_assets.py --type character
+
+# 2. 要截取就先把控制台切成 UTF-8
+chcp 65001
+python core/scripts/list_assets.py --type character | Select-Object -First 20
+
+# 3. 要存档就读时指定编码（重定向写出的是 GBK，读时必须用 Default）
+python core/scripts/verify_urls.py > _dump\verify.txt
+Get-Content _dump\verify.txt -Encoding Default
+```
+
+第 3 条容易踩：用 `-Encoding UTF8` 读 GBK 写的文件，同样会乱。
+
 ## 换机器报错对照
 
 | 报错 | 原因 | 怎么做 |
