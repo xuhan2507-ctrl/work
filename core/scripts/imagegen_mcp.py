@@ -33,7 +33,8 @@ from mcp.server.mcpserver import MCPServer
 CODEX_CONFIG = os.path.expanduser("~/.codex/config.toml")
 DEFAULT_BASE = "https://octoken.com.cn/v1"
 DEFAULT_MODEL = "gpt-image-2"
-DEFAULT_OUT = os.path.join(os.path.expanduser("~"), "Pictures", "codex-images")
+DEFAULT_OUT = r"D:\work\_ai_images"
+FALLBACK_OUT = os.path.join(os.path.expanduser("~"), "Pictures", "codex-images")
 MAX_N = 4
 
 
@@ -76,20 +77,27 @@ def endpoint():
     return base, token
 
 
-def pick_dir(out_dir):
-    target = (out_dir or "").strip() or DEFAULT_OUT
+def _writable(path):
     try:
-        os.makedirs(target, exist_ok=True)
-        probe = os.path.join(target, ".write_test")
+        os.makedirs(path, exist_ok=True)
+        probe = os.path.join(path, ".write_test")
         with open(probe, "w") as f:
             f.write("ok")
         os.remove(probe)
-        return target
+        return True
     except OSError:
-        fallback = os.path.join(tempfile.gettempdir(), "codex-images")
-        os.makedirs(fallback, exist_ok=True)
-        log("写不进 %s，回退到 %s" % (target, fallback))
-        return fallback
+        return False
+
+
+def pick_dir(out_dir):
+    """优先 D 盘；D 盘不可用才回退（C 盘 Pictures → 系统临时目录）"""
+    target = (out_dir or "").strip() or DEFAULT_OUT
+    for cand in (target, FALLBACK_OUT, os.path.join(tempfile.gettempdir(), "codex-images")):
+        if _writable(cand):
+            if os.path.normcase(os.path.abspath(cand)) != os.path.normcase(os.path.abspath(target)):
+                log("写不进 %s，回退到 %s" % (target, cand))
+            return cand
+    raise RuntimeError("找不到可写的输出目录：%s" % target)
 
 
 def save_one(item, target_dir, idx):

@@ -47,6 +47,8 @@ python core/scripts/gen_image.py --list-models
 python core/scripts/test_imagegen_mcp.py
 ```
 
+**输出位置**：默认存 **`D:\work\_ai_images`**（不占 C 盘）。D 盘不可写时才回退到 `~/Pictures/codex-images`，再不行才用系统临时目录。想换目录：命令行加 `--out-dir`，MCP 调用时传 `out_dir`。
+
 **成本提醒**：Swift AI 平台的 `gpt-image-2` 是免费的。生短剧母资产应该走平台（`gen_assets.py`），别在这里花钱。这里适合原型图、配图、草稿。
 
 ### 把生图挂进 Codex（MCP）

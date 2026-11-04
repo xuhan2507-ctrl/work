@@ -156,7 +156,7 @@ def main():
     ap.add_argument("--quality", default="auto", help="low / medium / high / auto")
     ap.add_argument("--n", type=int, default=1)
     ap.add_argument("--out", help="单张输出的文件路径")
-    ap.add_argument("--out-dir", default="./out", help="多张输出的目录")
+    ap.add_argument("--out-dir", default=r"D:\work\_ai_images", help="多张输出的目录（默认 D 盘）")
     ap.add_argument("--base-url", help="覆盖 base_url，如 https://xxx/v1")
     ap.add_argument("--api-key", help="直接给 key（会出现在命令行历史里，不推荐）")
     ap.add_argument("--timeout", type=int, default=300)
