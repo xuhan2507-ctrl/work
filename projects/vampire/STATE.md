@@ -107,4 +107,4 @@ P1 曾是「挡箭」那段（Lucian 用后背迎箭、贯穿左胸）。如果�
 | 10-28 | EP19/EP20 建 8 段；随后发现图片 URL 被截断导致不显示，**删除重做**（revision 557）；EP18 修手臂穿模、银簪取血改写；EP21/EP22 做 8 段/10 段 → **重做为 4 段/5 段**（revision 701） |
 | 11-03 | 实时核实 revision 776 / 31 节点 |
 
-详细过程见 `logs/archive/` 下各日期日志。
+具体教训已上提：生成质量问题看 `lessons/generate-quality.md`，作废结论看 `lessons/deprecated.md`，参考图与音频身份看 `logs/archive/vampire/MEMORY.md`。逐日过程日志在本机 `_logs_archive_full/`，不在仓库。

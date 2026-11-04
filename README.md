@@ -38,12 +38,14 @@ projects/             每个项目一份。只放这个项目独有的东西
   drama-script/       红果短剧剧本线
   skill-pipeline/     短剧 Skill 流水线（GitHub 上的 skill 项目）
 
-lessons/              踩过的坑。比文档更值钱，因为写清了「为什么不能」
+lessons/              经验。写清「为什么不能」，比规则本身更耐读
   network-github.md   github.com 为什么连不上、TUN 和系统代理的区别
   generate-quality.md 分身/站位/静帧——为什么堆提示词救不回来
+  asset-image.md      母资产图怎么写：三栏、道具净化、五段式、验收
   deprecated.md       已作废的结论。别按这些做
 
-logs/archive/         历史工作日志原件（按工作区归档）。只当证据查，不要当规范读
+logs/                 只留 5 份项目结论文档（MEMORY.md）
+                     完整 43 份逐日日志在本机 `_logs_archive_full/`，不进仓库
 learning/             编程排错课进度
 ```
 
@@ -52,8 +54,10 @@ learning/             编程排错课进度
 **1. `core/` 只有一份，所有项目共用。**
 你在《吸血鬼》打磨出的防分身、时长算法、真人质感，不该只属于《吸血鬼》。发现某个项目里的规则其实通用，就搬到 `core/`。
 
-**2. 结论收敛，日志归档。**
-`logs/archive/` 里的东西是**证据**，不是规范。同一条结论如果在日志里出现过多个版本（比如视频模型从 2.0 改到 2.5），以 `core/` 和 `STATE.md` 里的**当前版本**为准，旧版本记在 `lessons/deprecated.md`。
+**2. 结论上提，过程不留。**
+这个仓库只放三样东西：**流程**（core/）、**技能**（core/skills/）、**经验**（lessons/）。逐日工作日志不进来——43 份按天记录会把注意力拖到「过去发生过什么」，而日志里混着大量后来被推翻的中间判断。
+
+发现一条新教训，先写进 `rules.md` 或 `lessons/`，再决定要不要留那份日志。同一条结论出现多个版本时（比如视频模型从 2.0 改到 2.5），以 `core/` 和 `STATE.md` 的**当前版本**为准，作废版本记在 `lessons/deprecated.md`。
 
 **3. 干完活必须更新 STATE.md。**
 新 AI 按过期信息动手，比没有文档更危险。改完画布、改完提示词、定下新规矩，第一件事是回去改 STATE。
@@ -61,5 +65,5 @@ learning/             编程排错课进度
 ## 不许做的事
 
 - 不要把 token、Cookie、密码写进这个仓库的任何文件
-- 不要改 `logs/archive/` 里的历史日志（它们是证据，改了就没法追溯）
+- 不要把逐日工作日志塞进 `logs/`（只留 5 份结论性 MEMORY.md；发现新教训就上提成 rules 或 lessons）
 - 不要用某个平台专有的功能（skill 机制、记忆文件、私有格式）。这里只放 Markdown 和 Python，换平台还能用
